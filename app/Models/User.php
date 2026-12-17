@@ -426,6 +426,21 @@ class User extends Authenticatable
     }
 
     /**
+     * Partner accounts (set only by admins in Admin › Users › Partner) are exempt from
+     * automatic and manual order suspension/termination and from account suspension.
+     * Stored in users.data.partner = {active, since, by, note}.
+     */
+    public function isPartner(): bool
+    {
+        return (bool) data_get($this->data, 'partner.active', false);
+    }
+
+    public function partnerInfo(): array
+    {
+        return (array) data_get($this->data, 'partner', []);
+    }
+
+    /**
      * This method retrieves the activity logs for the user.
      */
     public function activityLogs()

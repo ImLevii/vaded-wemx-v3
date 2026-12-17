@@ -17,7 +17,14 @@ class TerminateOrdersPastDueDate extends Command
     public function handle(): void
     {
         $gracePeriodInDays = settings('terminate_period', 7);
-        $orders = Order::getOrdersPastDueDate($gracePeriodInDays)->where('status', 'suspended')->get();
+        $orders = Order::getOrdersPastDueDate($gracePeriodInDays)->where('status', 'suspended')->with('user')->get();
+
+        // Partner accounts are never terminated automatically.
+        [$partnerOrders, $orders] = $orders->partition(fn (Order $order) => (bool) $order->user?->isPartner());
+        $orders = $orders->values();
+        foreach ($partnerOrders as $order) {
+            $this->info("Order #{$order->id} skipped: owner is a Partner.");
+        }
 
         if ($orders->isEmpty()) {
             $this->info('No orders to terminate.');

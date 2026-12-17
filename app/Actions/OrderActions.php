@@ -206,6 +206,12 @@ class OrderActions extends Action
             ]);
         }
 
+        if ($order->user?->isPartner()) {
+            throw ValidationException::withMessages([
+                'order_id' => 'This order belongs to a Partner account and cannot be suspendd. Remove Partner status from the user first.',
+            ]);
+        }
+
         $order->suspendServer(
             dispatch: false,
         );
@@ -257,6 +263,12 @@ class OrderActions extends Action
         if (! $order) {
             throw ValidationException::withMessages([
                 'order_id' => 'Order not found',
+            ]);
+        }
+
+        if ($order->user?->isPartner()) {
+            throw ValidationException::withMessages([
+                'order_id' => 'This order belongs to a Partner account and cannot be terminated. Remove Partner status from the user first.',
             ]);
         }
 

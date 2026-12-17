@@ -190,6 +190,12 @@ class UserActions extends Action
             ]);
         }
 
+        if (isset($validatedData['status']) && $validatedData['status'] === 'suspended' && $user->status !== 'suspended' && $user->isPartner()) {
+            throw ValidationException::withMessages([
+                'status' => 'This account is a Partner and cannot be suspended. Remove Partner status first.',
+            ]);
+        }
+
         // if the status is changed to active, email the user
         if (isset($validatedData['status']) && $user->status !== $validatedData['status'] && $validatedData['status'] === 'active') {
             $user->email([
@@ -687,5 +693,55 @@ class UserActions extends Action
         ]);
 
         return true;
+    }
+
+    /**
+     * Grant or remove Partner status (admin dashboard only). Partners are exempt from
+     * order suspension/termination and account suspension.
+     *
+     * @throws ValidationException
+     */
+    public static function setPartnerAsAdmin(array $input): User
+    {
+        $validatedData = Validator::make($input, [
+            'user_id' => ['required', 'exists:users,id'],
+            'partner' => ['required', 'boolean'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ])->validate();
+
+        $user = User::findOrFail($validatedData['user_id']);
+        $causer = auth()->user();
+        $was = $user->isPartner();
+        $now = (bool) $validatedData['partner'];
+
+        $data = (array) ($user->data ?? []);
+        if ($now) {
+            $data['partner'] = [
+                'active' => true,
+                'since' => $was ? ($user->partnerInfo()['since'] ?? now()->toIso8601String()) : now()->toIso8601String(),
+                'by' => $causer?->id,
+                'note' => $validatedData['note'] ?? null,
+            ];
+        } else {
+            unset($data['partner']);
+        }
+
+        $user->data = $data;
+        $user->save();
+
+        if ($was !== $now) {
+            $user->logActivity([
+                'user_id' => $causer?->id ?? $user->id,
+                'event' => 'user.updated.partner',
+                'description' => 'Partner status '.($now ? 'granted' : 'removed').' by '.($causer?->username ?? 'system'),
+                'field' => 'partner',
+                'model_type' => User::class,
+                'model_id' => $user->id,
+                'old_value' => $was ? 'Partner' : 'Customer',
+                'new_value' => $now ? 'Partner' : 'Customer',
+            ]);
+        }
+
+        return $user;
     }
 }

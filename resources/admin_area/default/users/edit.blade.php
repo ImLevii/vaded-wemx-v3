@@ -21,7 +21,12 @@
         @endif
     </div>
     <div class="col">
-        <h2 class="page-title">{{ $user->full_name }}</h2>
+        <h2 class="page-title">
+            {{ $user->full_name }}
+            @if($user->isPartner())
+                <span class="badge bg-purple text-white ms-2" title="Protected from suspension and termination">Partner</span>
+            @endif
+        </h2>
         <div class="text-secondary">
             <ul class="list-inline list-inline-dots mb-0">
                 <li class="list-inline-item">
@@ -53,6 +58,10 @@
 
       <div class="mb-3">
           @livewire(admin_view_path('livewire.log'), ['model' => \App\Models\User::class, 'model_id' => $user->id])
+      </div>
+
+      <div class="mb-3">
+          @livewire(admin_view_path('users.livewire.user-partner-card'), ['user' => $user])
       </div>
 
       <div class="mb-3">

@@ -17,7 +17,14 @@ class SuspendOrdersPastDueDate extends Command
     public function handle(): void
     {
         $gracePeriodInDays = settings('suspend_period', 3);
-        $orders = Order::getOrdersPastDueDate($gracePeriodInDays)->where('status', 'active')->get();
+        $orders = Order::getOrdersPastDueDate($gracePeriodInDays)->where('status', 'active')->with('user')->get();
+
+        // Partner accounts are never suspendd automatically.
+        [$partnerOrders, $orders] = $orders->partition(fn (Order $order) => (bool) $order->user?->isPartner());
+        $orders = $orders->values();
+        foreach ($partnerOrders as $order) {
+            $this->info("Order #{$order->id} skipped: owner is a Partner.");
+        }
 
         if ($orders->isEmpty()) {
             $this->info('No orders to suspend.');
