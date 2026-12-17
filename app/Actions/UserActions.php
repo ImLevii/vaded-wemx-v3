@@ -8,6 +8,7 @@ use App\Models\EmailTemplate;
 use App\Models\Session;
 use App\Models\User;
 use App\Models\UserBan;
+use App\Rules\NotSpamEmail;
 use App\Rules\ValidVatNumber;
 use App\Services\CustomerServerCredentials;
 use Exception;
@@ -58,7 +59,7 @@ class UserActions extends Action
             'first_name' => ['required', 'min:2', 'max:255'],
             'last_name' => ['nullable', 'min:2', 'max:255'],
             'username' => ['required', 'min:3', 'max:50', 'unique:users,username'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email', 'unique:users,email', new NotSpamEmail],
             'password' => ['nullable', 'min:8', 'max:50'],
             'lang' => ['nullable', 'size:2'],
             'verify_email' => ['nullable', 'boolean'],
@@ -172,7 +173,11 @@ class UserActions extends Action
             'first_name' => 'sometimes|required|min:3|max:50',
             'last_name' => 'nullable|min:3|max:50',
             'username' => 'sometimes|required|min:3|max:50|unique:users,username,'.$user->id.',id',
-            'email' => 'sometimes|required|email|unique:users,email,'.$user->id.',id',
+            'email' => array_merge(
+                ['sometimes', 'required', 'email', 'unique:users,email,'.$user->id.',id'],
+                // only judge a changed address, so existing accounts stay editable
+                strcasecmp((string) ($input['email'] ?? ''), (string) $user->email) !== 0 ? [new NotSpamEmail($user->id)] : [],
+            ),
             'status' => 'sometimes|required|in:active,pending,suspended',
             'lang' => 'nullable|min:2|max:2',
             'password' => 'nullable|min:8|max:50',
@@ -446,7 +451,7 @@ class UserActions extends Action
         $validatedData = Validator::make($input, [
             'user_id' => ['required', 'exists:users,id'],
             'current_password' => ['required'],
-            'new_email' => ['required', 'email', 'unique:users,email'],
+            'new_email' => ['required', 'email', 'unique:users,email', new NotSpamEmail((int) ($input['user_id'] ?? 0) ?: null)],
             'tfa_code' => ['nullable', 'digits:6'],
         ])->validate();
 

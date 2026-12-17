@@ -15,6 +15,11 @@
 
 @section('content')
     {{--  Users Table  --}}
+    @php
+        $users = \App\Models\User::latest()->get();
+        // accounts per Gmail inbox (dots / +tags ignored), for the "Spam?" flag
+        $inboxCounts = $users->countBy(fn ($u) => (string) \App\Support\SpamEmail::canonical($u->email));
+    @endphp
     @livewire(admin_view_path('livewire.table'), [
         'title' => __('messages.customers'),
         'entries' => 15,
@@ -39,7 +44,10 @@
             __('messages.last_seen_at'),
             __('messages.created_at'),
         ],
-        'rows' => \App\Models\User::latest()->get()->map(function ($user) {
+        'rows' => $users->map(function ($user) use ($inboxCounts) {
+            // spam flag: throwaway / dot-stuffed address, or a second account on the same Gmail inbox
+            $spamReason = \App\Support\SpamEmail::reason($user->email)
+                ?? (($inboxCounts[(string) \App\Support\SpamEmail::canonical($user->email)] ?? 0) > 1 ? 'Shares a Gmail inbox with another account.' : null);
             return [
                 $user->id,
                 '<div class="d-flex align-items-center">
@@ -54,7 +62,9 @@
                             . $user->full_name .
                         '</div>
                     </div>',
-                $user->email,
+                e($user->email) . ($spamReason
+                    ? ' <span class="badge bg-red-lt ms-1" title="' . e($spamReason) . '" data-bs-toggle="tooltip">Spam?</span>'
+                    : ''),
                 '<span class="badge bg-' . ($user->status == 'active' ? 'success' : 'danger') . '-lt text-white">' . ucfirst($user->status) . '</span>',
                 priceIn($user->balance, baseCurrency()),
                 '<div class="d-flex align-items-center"><span class="flag flag-xxs flag-country-' . $user->language()->flag . ' me-1"></span> ' . ($user->language()->name ?? 'N/A') . ' (' . strtoupper($user->language) . ')</div>',

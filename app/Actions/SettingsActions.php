@@ -139,7 +139,15 @@ class SettingsActions extends Action
             'enable_registrations' => ['required', 'boolean'],
             'require_address' => ['required', 'boolean'],
             'block_reserved_usernames' => ['required', 'boolean'],
+            'block_spam_emails' => ['sometimes', 'boolean'],
+            'blocked_email_domains' => ['sometimes', 'nullable', 'string', 'max:20000'],
         ])->validate();
+
+        if (array_key_exists('blocked_email_domains', $validatedData)) {
+            // keep it tidy: one lowercase domain per line, no duplicates; '' when cleared
+            $domains = preg_split('/[\s,]+/', strtolower((string) $validatedData['blocked_email_domains']), -1, PREG_SPLIT_NO_EMPTY);
+            $validatedData['blocked_email_domains'] = implode("\n", array_unique(array_map(fn ($d) => ltrim($d, '@'), $domains)));
+        }
 
         Setting::store(self::omitNullValues($validatedData));
     }

@@ -50,6 +50,15 @@ new class extends Component
         <x-admin::alerts.warning title="Viewing Staff Member" message="You are viewing a staff user"/>
     @endif
 
+    @php
+        $spamReason = \App\Support\SpamEmail::reason($user->email);
+        $sameInbox = \App\Support\SpamEmail::duplicateOf($user->email, $user->id);
+    @endphp
+    @if($spamReason || $sameInbox)
+        <x-admin::alerts.danger title="Possible spam account"
+            message="{{ $spamReason ?? 'This Gmail inbox also belongs to user #'.$sameInbox->id.' ('.$sameInbox->email.').' }} New registrations like this are blocked by Settings › Authentication › Block Spam Emails."/>
+    @endif
+
     @if($user->status == 'pending')
         <x-admin::alerts.info title="Account Pending Approval" message="This user account is currently pending approval by an administrator."/>
     @elseif($user->status == 'suspended')

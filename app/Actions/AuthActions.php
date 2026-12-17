@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\PasswordResetToken;
 use App\Models\User;
 use App\Rules\NotReservedUsername;
+use App\Rules\NotSpamEmail;
 use App\Services\CustomerServerCredentials;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +58,7 @@ class AuthActions extends Action
             'first_name' => ['required', 'alpha', 'min:3', 'max:255'],
             'last_name' => ['required', 'alpha', 'min:3', 'max:255'],
             'username' => ['required', 'alpha_num', 'min:5', 'max:255', 'unique:users,username', new NotReservedUsername],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email', new NotSpamEmail],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'password_confirmation' => ['required', 'string'],
             'log_user_in' => ['nullable', 'boolean'],

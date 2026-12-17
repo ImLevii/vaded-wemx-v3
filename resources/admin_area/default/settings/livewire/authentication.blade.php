@@ -10,6 +10,10 @@ new class extends Component
 
     public $block_reserved_usernames;
 
+    public $block_spam_emails;
+
+    public $blocked_email_domains;
+
     public $lastModifiedTimestamps;
 
     public function mount()
@@ -17,7 +21,9 @@ new class extends Component
         $this->enable_registrations = (bool) settings('enable_registrations', true);
         $this->require_address = settings('require_address', false) == '1' ? true : false;
         $this->block_reserved_usernames = (bool) settings('block_reserved_usernames', true);
-        $this->lastModifiedTimestamps = \App\Models\Setting::whereIn('key', ['enable_registrations', 'require_address', 'block_reserved_usernames'])->pluck('updated_at', 'key');
+        $this->block_spam_emails = \App\Support\SpamEmail::enabled();
+        $this->blocked_email_domains = (string) settings('blocked_email_domains', '');
+        $this->lastModifiedTimestamps = \App\Models\Setting::whereIn('key', ['enable_registrations', 'require_address', 'block_reserved_usernames', 'block_spam_emails', 'blocked_email_domains'])->pluck('updated_at', 'key');
     }
 
     public function saveChanges()
@@ -26,7 +32,10 @@ new class extends Component
             'enable_registrations' => $this->enable_registrations,
             'require_address' => $this->require_address,
             'block_reserved_usernames' => $this->block_reserved_usernames,
+            'block_spam_emails' => (bool) $this->block_spam_emails,
+            'blocked_email_domains' => (string) $this->blocked_email_domains,
         ]);
+        $this->blocked_email_domains = (string) settings('blocked_email_domains', '');
 
         $this->dispatch('alert', 'success', 'Settings saved successfully.');
     }
@@ -36,6 +45,8 @@ new class extends Component
         $this->enable_registrations = true;
         $this->require_address = false;
         $this->block_reserved_usernames = true;
+        $this->block_spam_emails = true;
+        $this->blocked_email_domains = '';
 
         $this->dispatch('alert', 'success', 'Settings reset to default.');
     }
@@ -119,6 +130,44 @@ new class extends Component
                         <x-admin::form.error :message="$message" />
                     @enderror
                 </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="card-title">Block Spam Emails</h3>
+                <p class="card-subtitle">
+                    Reject throwaway addresses at registration, email changes and admin user creation: disposable inbox providers,
+                    dot-stuffed Gmail addresses (e.g. <code>uf.o.yas.eg.u6.2@gmail.com</code>) and a second account on the same Gmail inbox
+                    (Gmail ignores dots and <code>+tags</code>).
+                </p>
+                <div class="row g-2">
+                    <div class="col-auto">
+                        <div class="mb-2">
+                            <label class="form-check form-switch form-switch-lg">
+                                <input class="form-check-input" type="checkbox" wire:model="block_spam_emails" value="1">
+                                <span class="form-check-label form-check-label">
+                                    Enable
+                                </span>
+                            </label>
+                        </div>
+                        <small class="form-hint">
+                            Last modified {{ isset($lastModifiedTimestamps['block_spam_emails']) ? $lastModifiedTimestamps['block_spam_emails']->diffForHumans() : 'Never' }}
+                        </small>
+                    </div>
+                    @error('block_spam_emails')
+                        <x-admin::form.error :message="$message" />
+                    @enderror
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="card-title">Extra Blocked Email Domains</h3>
+                <p class="card-subtitle">
+                    One domain per line. Added to the built-in disposable list ({{ count(config('spam-emails.disposable_domains', [])) }} providers); subdomains are blocked too.
+                </p>
+                <textarea class="form-control font-monospace" rows="5" wire:model="blocked_email_domains" placeholder="spamdomain.com&#10;another-temp-mail.net"></textarea>
+                @error('blocked_email_domains')
+                    <x-admin::form.error :message="$message" />
+                @enderror
             </div>
 
         <x-slot:footerActions>
