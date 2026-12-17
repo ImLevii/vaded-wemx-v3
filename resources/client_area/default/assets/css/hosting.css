@@ -600,3 +600,8 @@ body.vaded-client[data-bs-theme="dark"] .vh-service-heading .vh-service-status--
     .vaded-client .vh-orders-table td:last-child { width: 100%; }
     .vaded-client .vh-orders-table td:last-child > a { width: 100%; }
 }
+
+/* Auth pages: card only, marketing intro column removed (2026-12-17) */
+.vh-auth-layout--solo { grid-template-columns: minmax(0, 1fr); max-width: 480px; gap: 0; }
+.vh-auth-solo-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 24px; color: var(--vh-text); font-size: 18px; text-decoration: none; }
+.vh-auth-solo-brand img { width: 30px; height: 30px; border-radius: 5px; }

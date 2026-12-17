@@ -34,18 +34,12 @@
         @yield('standalone-content')
     @else
     <main class="vh-auth-shell">
-        <div class="vh-auth-layout">
-            <div class="vh-auth-intro">
-                <a href="/" class="vh-brand">
+        <div class="vh-auth-layout vh-auth-layout--solo">
+            <div class="min-w-0">
+                <a href="/" class="vh-brand vh-auth-solo-brand">
                     <x-theme::brand-logo />
                     {{ settings('app_name', config('app.name')) }}
                 </a>
-                <span class="vh-eyebrow">Vaded game infrastructure</span>
-                <h2 class="vh-auth-headline">Your community.<br><span>Your command center.</span></h2>
-                <p>From the first configuration to your next renewal. Keep your hosting under control.</p>
-                <x-theme::server-node />
-            </div>
-            <div class="min-w-0">
                 <div class="vh-auth-card">
                     <div class="vh-window-bar">Account access</div>
                     <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
