@@ -605,18 +605,3 @@ body.vaded-client[data-bs-theme="dark"] .vh-service-heading .vh-service-status--
 .vh-auth-layout--solo { grid-template-columns: minmax(0, 1fr); max-width: 480px; gap: 0; }
 .vh-auth-solo-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 24px; color: var(--vh-text); font-size: 18px; text-decoration: none; }
 .vh-auth-solo-brand img { width: 30px; height: 30px; border-radius: 5px; }
-
-/* UI audit fixes (2026-12-17): flat headings, duplicate CTA removed, 44px targets, calmer marquee */
-.vh-hero-lead { margin-bottom: 28px; }
-.vh-hero-wordmark-name { background: none; -webkit-text-fill-color: currentColor; color: var(--vh-text); }
-.vh-services-section h2 em { background: none; -webkit-text-fill-color: currentColor; color: var(--vh-accent); }
-/* the configurator above already carries the Configure Server CTA for the focused plan */
-.vh-plan-section:has(.vh-order-slider) .vh-pricing-grid.is-focused .vh-pricing-card > .vh-action { display: none; }
-/* a11y override – 44px tap targets */
-.vh-catalog-tabs a, .vh-faq-tabs button, .vh-workspace-tabs button { display: inline-flex; align-items: center; min-height: 44px; }
-.vh-workspace-tabs button { justify-content: center; min-width: 44px; }
-/* a11y override – marquee label contrast (3.7:1 → 8.59:1) and pause on hover/focus */
-.vh-technology-brand { opacity: 1; }
-.vh-technology-viewport:is(:hover, :focus-within) .vh-technology-track { animation-play-state: paused; }
-/* a11y override – 11px type floor */
-.vh-technology-heading, .vh-service-selected, .vh-service-price small { font-size: 11px; }

@@ -18,8 +18,10 @@
         <div class="vh-store-hero-copy">
             <h1 id="hosting-title" class="vh-hero-wordmark"><span class="vh-hero-wordmark-name">VADED</span> <span class="vh-hero-wordmark-hosting">HOSTING</span></h1>
             <p class="vh-hero-lead">Deploy high-performance <strong>Game Servers</strong>, <strong>VPS Solutions</strong>, and <strong>Discord Bots</strong> in seconds.</p>
+            <p class="vh-hero-detail">Enterprise-grade hardware with <strong>99.9% uptime guarantee</strong>.</p>
             <div class="vh-cta-row"><a class="vh-action" href="#services">Deploy Your Server <x-theme::icon name="arrow" /></a><a class="vh-action vh-action-secondary" href="#pricing">View Hosting Plans</a></div>
         </div>
+        <div class="vh-hero-signature" aria-hidden="true"><span>VADED / INFRASTRUCTURE</span><strong>BUILT FOR YOUR WORLD.</strong><span class="vh-hero-signature-line"></span></div>
     </section>
     <x-theme::technology-carousel />
 
@@ -48,6 +50,7 @@
                         @else
                             <x-theme::icon :name="str_contains($category->slug, 'minecraft') ? 'cube' : (str_contains($category->slug, 'bot') ? 'bot' : (str_contains($category->slug, 'vps') ? 'cloud' : 'server'))" />
                         @endif
+                        <span class="vh-service-index">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         @if($selectedCategory?->is($category))
                             <span class="vh-service-selected">Selected</span>
                         @endif

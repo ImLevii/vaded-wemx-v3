@@ -2,6 +2,7 @@
     $technologies = [
         ['slug' => 'minecraft', 'name' => 'Minecraft', 'wordmark' => true],
         ['slug' => 'pterodactyl', 'name' => 'Pterodactyl', 'wordmark' => false],
+        ['slug' => 'amd', 'name' => 'AMD', 'wordmark' => true],
         ['slug' => 'intel', 'name' => 'Intel', 'wordmark' => true],
         ['slug' => 'docker', 'name' => 'Docker', 'wordmark' => false],
     ];

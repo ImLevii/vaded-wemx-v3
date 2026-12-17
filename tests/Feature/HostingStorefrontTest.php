@@ -44,8 +44,7 @@ class HostingStorefrontTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSeeText('VADED HOSTING')
             ->assertSeeText('Deploy high-performance Game Servers, VPS Solutions, and Discord Bots in seconds.')
-            ->assertDontSeeText('99.9% uptime guarantee')
-            ->assertDontSeeText('Enterprise-grade hardware')
+            ->assertSeeText('Enterprise-grade hardware with 99.9% uptime guarantee.')
             ->assertDontSee('YOUR SERVER.')->assertDontSee('AT FULL POWER.')
             ->assertSee('Game Server &amp; Cloud Hosting', false)
             ->assertDontSee('Game Server &amp;amp; Cloud Hosting', false)
