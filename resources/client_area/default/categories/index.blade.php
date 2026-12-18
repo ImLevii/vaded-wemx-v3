@@ -85,16 +85,16 @@
 
     @if(! request()->has('category'))
     <section id="infrastructure" class="vh-section" aria-labelledby="hardware-heading">
-        <div class="vh-section-heading"><div><span class="vh-kicker">03 / UNDERSTAND THE RESOURCES</span><h2 id="hardware-heading">Power behind the panel.</h2><p>Match your workload to the resources that matter. Exact allocations are listed with each plan.</p></div><a href="#pricing" class="vh-text-link">Compare plans <x-theme::icon name="arrow" /></a></div>
+        <div class="vh-section-heading"><div><span class="vh-kicker">03 / UNDERSTAND THE RESOURCES</span><h2 id="hardware-heading">Power behind your panel.</h2><p>Every workload has different demands. Choose the resources your server needs, and compare exact allocations before you pick a plan.</p></div><a href="#pricing" class="vh-text-link">Compare plans <x-theme::icon name="arrow" /></a></div>
         <div class="vh-spec-grid">
             @forelse(config('hosting.hardware', []) as $spec)
                 <article class="vh-spec-card"><x-theme::icon :name="$spec['icon'] ?? 'cpu'" /><span class="vh-kicker">{{ $spec['label'] }}</span><h3>{{ $spec['title'] }}</h3><p>{{ $spec['description'] }}</p></article>
             @empty
                 @foreach([
-                    ['cpu', 'COMPUTE', 'Keep the world moving.', 'Game loops, mods, and applications put different demands on CPU resources. Choose a plan that suits your workload.'],
-                    ['memory', 'MEMORY', 'Room for your community.', 'Allow space for your game, plugins, and concurrent activity. Compare the memory allocations listed in each plan.'],
-                    ['storage', 'STORAGE', 'Make space to grow.', 'Worlds, saves, and application data need room. Review included storage and any available extras before checkout.'],
-                    ['network', 'NETWORK', 'Bring players together.', 'Location affects connection latency. Check the deployment options available when configuring your service.'],
+                    ['cpu', 'COMPUTE', 'Built for performance.', 'CPU allocation determines how efficiently your workload runs, from lightweight applications to demanding game servers. Choose the processing power your servers need.'],
+                    ['memory', 'MEMORY', 'Headroom for everything.', 'Game instances, plugins, mods, and active players all compete for memory. Choose an allocation that holds steady as your community grows.'],
+                    ['storage', 'STORAGE', 'Your data, with room to grow.', 'Worlds, backups, configurations, and application files need dependable capacity. Choose the storage your server requires.'],
+                    ['network', 'NETWORK', 'Closer connections. Better gameplay.', 'Server location affects latency. Choose from the available deployment locations to improve responsiveness and keep players connected.'],
                 ] as [$icon, $label, $title, $description])
                     <article class="vh-spec-card"><x-theme::icon :name="$icon" /><span class="vh-kicker">{{ $label }}</span><h3>{{ $title }}</h3><p>{{ $description }}</p></article>
                 @endforeach
