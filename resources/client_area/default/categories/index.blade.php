@@ -103,24 +103,15 @@
     </section>
 
     <section id="features" class="vh-section vh-control-section" aria-labelledby="control-heading">
-        <div><span class="vh-kicker">04 / YOUR COMMAND CENTER</span><h2 id="control-heading">Control everything.<br><em>Keep it simple.</em></h2><p>Manage your services, payments, team, and account from one connected workspace.</p><a href="{{ route('dashboard') }}" wire:navigate class="vh-action vh-action-secondary">Explore the Client Area <x-theme::icon name="arrow" /></a></div>
-        <div class="vh-workspace-preview" x-data="{ tab: 'services' }">
-            <div class="vh-workspace-bar"><x-theme::brand-logo /><strong>VADED WORKSPACE</strong><span>Feature tour</span></div>
-            <div class="vh-workspace-tabs" aria-label="Workspace features">
-                @foreach(['services' => 'Services', 'billing' => 'Billing', 'team' => 'Team', 'account' => 'Account'] as $key => $label)
-                    <button type="button" @click="tab = '{{ $key }}'" :aria-pressed="tab === '{{ $key }}'">{{ $label }}</button>
-                @endforeach
+        <div><span class="vh-kicker">04 / YOUR COMMAND CENTER</span><h2 id="control-heading">Everything in one place.<br><em>One workspace. Full control.</em></h2><p>Manage your hosting services, billing, team access, and account settings from a centralized dashboard. No unnecessary complexity. Just the tools you need.</p></div>
+        <div class="vh-workspace-preview">
+            <div class="vh-workspace-bar"><x-theme::brand-logo /><strong>VADED CLIENT AREA</strong><span>Client dashboard</span></div>
+            <div class="vh-workspace-content">
+                <span class="vh-kicker vh-workspace-areas">Services · Billing · Team · Account</span>
+                <h3>Your infrastructure, at a glance.</h3>
+                <p>View active services, monitor upcoming renewals, manage subscriptions, and access your hosting controls from one place.</p>
+                <a href="{{ route('dashboard') }}" wire:navigate class="vh-text-link">Explore the dashboard <x-theme::icon name="arrow" /></a>
             </div>
-            @foreach([
-                'services' => ['server', 'Your services, in reach.', 'Search your services, check renewal dates, and open the controls available for your hosting.', 'Open services', route('dashboard')],
-                'billing' => ['receipt', 'Every payment, accounted for.', 'Review invoices, track subscriptions, and manage your available account balance.', 'Open billing', route('dashboard.payments')],
-                'team' => ['users', 'Build with your community.', 'Invite members to your services and manage their access from your service page.', 'Manage services', route('dashboard')],
-                'account' => ['shield', 'Keep your account protected.', 'Update your details, manage your password, and enable two-factor authentication.', 'Account settings', route('account.settings')],
-            ] as $key => [$icon, $title, $description, $label, $href])
-                <div class="vh-workspace-content" x-show="tab === '{{ $key }}'" @if($key !== 'services') x-cloak @endif>
-                    <x-theme::icon :name="$icon" /><h3>{{ $title }}</h3><p>{{ $description }}</p><a href="{{ $href }}" wire:navigate class="vh-text-link">{{ $label }} <x-theme::icon name="arrow" /></a>
-                </div>
-            @endforeach
         </div>
     </section>
 

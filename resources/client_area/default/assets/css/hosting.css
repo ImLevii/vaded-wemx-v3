@@ -244,6 +244,7 @@ html[data-bs-theme="dark"] .vh-technology-brand img { filter: invert(1); opacity
 .vh-workspace-content { min-height: 266px; padding: 30px; }
 .vh-workspace-content > .vh-icon { color: var(--vh-accent); width: 35px; height: 35px; margin-bottom: 18px; }
 .vaded-client .vh-workspace-content h3 { font-size: 21px; font-weight: 650; letter-spacing: -.035em; }
+.vh-workspace-areas { display: block; margin-bottom: 14px; }
 .vh-workspace-content p { margin: 13px 0 22px; color: var(--vh-muted); font-size: 13px; line-height: 1.75; max-width: 370px; }
 .vh-network-section > div > .vh-text-link { margin-top: 20px; }
 .vh-network-art { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 50px 15px; border: 1px solid var(--vh-border); border-radius: 12px; background: radial-gradient(ellipse,var(--vh-accent-soft),transparent); }
