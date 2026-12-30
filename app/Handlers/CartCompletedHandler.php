@@ -14,6 +14,12 @@ class CartCompletedHandler
         $items = CartOrderItem::whereIn('id', $orderItems)->get();
 
         foreach($items as $item) {
+            // Order items created before the cart had an owner (guest checkout)
+            // have no user id; the payment always knows who paid.
+            if ($item->user_id === null && $payment->user_id !== null) {
+                $item->user_id = $payment->user_id;
+            }
+
             // set the item as paid
             $item->is_paid = true;
             $item->save();

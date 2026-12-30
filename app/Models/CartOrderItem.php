@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class CartOrderItem extends Model
 {
@@ -52,8 +53,20 @@ class CartOrderItem extends Model
                 $handler = new $handler;
                 $handler->handle($this);
             }
-        } catch (\Exception $e) {
-            // provision of the item failed
+        } catch (\Throwable $e) {
+            // The payment is already marked as paid, so a failure here must never
+            // be silent: log it with enough context to fulfil the item by hand.
+            Log::error('Cart item fulfilment failed after payment', [
+                'cart_order_item_id' => $this->id,
+                'user_id' => $this->user_id,
+                'handler' => $this->handler,
+                'cartable' => $this->cartable_type.'#'.$this->cartable_id,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile().':'.$e->getLine(),
+            ]);
+
+            report($e);
         }
     }
 }

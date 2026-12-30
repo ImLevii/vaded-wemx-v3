@@ -98,6 +98,14 @@ class CartActions extends Action
             }
         }
 
+        // Guest carts have no owner. Once the buyer has an account (existing or
+        // just registered), attach the cart to it so every order item created
+        // from the cart carries the buyer's user id.
+        if ($cart->user_id === null) {
+            $cart->forceFill(['user_id' => $user->id])->save();
+            $cart->unsetRelation('items');
+        }
+
         if ($cart->items->isEmpty()) {
             throw ValidationException::withMessages([
                 'cart_id' => 'Cart is empty.',
