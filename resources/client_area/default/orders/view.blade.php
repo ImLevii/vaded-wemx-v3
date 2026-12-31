@@ -27,16 +27,8 @@
     @if($order->requiresBillingReview())
         <x-theme::alert.warning text="Billing review pending. Your existing service is connected; renewal charges are on hold while we restore the original billing details." />
     @endif
-    @if(!$order->termination_requested_at && $order->status == 'active' && $order->due_date && $order->due_date->isToday())
-        <x-theme::alert.warning class="flex items-center justify-between">
-            <span>Order {{ $order->package->name }} (#{{ $order->id }}) is due in {{ $order->due_date->diffForHumans() }}, please renew it in time to avoid suspension.</span>
-        </x-theme::alert.warning>
-    @endif
-
-    @if(!$order->termination_requested_at && $order->status == 'suspended')
-        <x-theme::alert.danger>
-            <span>Order {{ $order->package->name }} (#{{ $order->id }}) is suspended, please renew it in time to avoid termination.</span>
-        </x-theme::alert.danger>
+    @if(!$order->termination_requested_at && ($order->status == 'suspended' || ($order->status == 'active' && $order->due_date?->lt(now()->addDays(5)))))
+        <x-theme::renewal-notice :order="$order" :action="false" />
     @endif
 
     @if(!$order->termination_requested_at && !$order->isTerminated() && !$order->requiresBillingReview() && \App\Models\GatewayConfig::balanceGateway())

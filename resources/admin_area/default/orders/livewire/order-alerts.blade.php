@@ -43,7 +43,7 @@ new class extends Component
     @if($order->isRecurring() && $order->status == 'active' && $order->due_date && $order->due_date->lte(now()->addDays(7)))
         <div class="alert alert-warning" role="alert">
             <div class="text-warning">
-                This order is due in {{ $order->due_date?->diffForHumans() ?? 'Never' }} ({{ $order->due_date?->format('d M Y') ?? 'Never' }})
+                This order {{ $order->due_date->isPast() ? 'was' : 'is' }} due {{ $order->due_date->diffForHumans() }} ({{ $order->due_date->format('d M Y') }})
             </div>
         </div>
     @endif

@@ -174,7 +174,7 @@ class ClientDashboardTest extends TestCase
         $this->actingAs($customer)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Starter VPS')
-            ->assertSee('is suspended');
+            ->assertSee('Service suspended');
 
         Volt::actingAs($customer)->test(client_view_path('orders.livewire.orders-table'))
             ->assertSee('Bot Hosting')

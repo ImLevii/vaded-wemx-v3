@@ -367,6 +367,10 @@
 .vh-dashboard-content .vh-dashboard-alert { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 12px; padding: 16px 20px; }
 .vh-dashboard-alert > span { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
 .vh-dashboard-alert > a { flex-shrink: 0; }
+.vh-renewal-notice { flex-wrap: wrap; gap: 12px 20px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-left: 4px solid currentColor; border-radius: 12px; padding: 16px 20px; }
+.vh-renewal-title { display: block; font-size: 15px; font-weight: 700; }
+.vh-renewal-detail { display: block; opacity: .85; }
+.vh-dashboard-content .vh-renewal-notice { border-left: 4px solid currentColor; }
 .vh-orders [x-cloak] { display: none !important; }
 .vh-orders-card { border-color: var(--vh-border); background: var(--vh-surface); box-shadow: inset 0 1px var(--vh-glass-highlight); }
 .vh-orders-toolbar { border-color: var(--vh-border); }
