@@ -43,20 +43,23 @@
         <div class="vh-service-cards">
             @forelse($hostingCategories as $category)
                 @php($startingPrice = $category->packages->flatMap->prices->sortBy('price')->first())
+                @php($bundledArt = collect(['minecraft' => 'minecraft', 'vps' => 'vps', 'bot' => 'discord-bot', 'dayz' => 'dayz'])->first(fn ($file, $keyword) => str_contains($category->slug, $keyword)))
+                {{-- Bundled art replaces imported or placeholder images only; an image uploaded in admin still wins. --}}
+                @php($customArt = $category->icon && ! Str::contains($category->icon, ['legacy-store', 'placeholder', 'vaded-branded-server-rack', 'vaded-archive-server', 'default.png']))
                 <a href="{{ route('categories.index', ['category' => $category->slug]) }}" wire:navigate class="vh-service-card" @if($selectedCategory?->is($category)) aria-current="true" @endif>
                     <div class="vh-service-art">
-                        @if($category->icon && ! Str::contains($category->icon, ['placeholder', 'vaded-branded-server-rack', 'vaded-archive-server', 'default.png']))
-                            <img src="{{ $category->icon() }}" alt="" width="480" height="240" loading="lazy" decoding="async">
+                        @if($customArt || $bundledArt)
+                            <img src="{{ $customArt ? $category->icon() : asset('assets/common/img/services/'.$bundledArt.'.svg') }}" alt="" width="480" height="340" loading="lazy" decoding="async">
                         @else
-                            <x-theme::icon :name="str_contains($category->slug, 'minecraft') ? 'cube' : (str_contains($category->slug, 'bot') ? 'bot' : (str_contains($category->slug, 'vps') ? 'cloud' : 'server'))" />
+                            <x-theme::icon name="server" />
                         @endif
                         <span class="vh-service-index">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         @if($selectedCategory?->is($category))
-                            <span class="vh-service-selected">Selected</span>
+                            <span class="vh-service-selected"><x-theme::icon name="check" /> Selected</span>
                         @endif
                     </div>
                     <div class="vh-service-body"><h3>{{ $category->name }}</h3><p>{{ $category->description ?: 'Choose the resources for your workload and manage your hosting from one place.' }}</p>
-                        <div class="vh-service-price">@if($startingPrice)<small>Starting from</small><strong>{{ price($startingPrice->price) }}</strong><span>/ {{ $startingPrice->cycle() }}</span>@else<span>Explore available plans</span>@endif</div>
+                        <div class="vh-service-price">@if($startingPrice)<small>Starting from</small><strong>{{ price($startingPrice->price) }}</strong><span>{{ match ((int) $startingPrice->period_in_days) { 30 => '/ month', 90 => '/ 3 months', 180 => '/ 6 months', 365 => '/ year', default => '/ '.$startingPrice->cycle() } }}</span>@else<span>Explore available plans</span>@endif</div>
                         <span class="vh-service-link"><span>View {{ $category->name }} plans</span><span class="vh-service-arrow"><x-theme::icon name="arrow" /></span></span>
                     </div>
                 </a>
