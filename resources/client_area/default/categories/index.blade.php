@@ -56,7 +56,7 @@
                         @endif
                     </div>
                     <div class="vh-service-body"><h3>{{ $category->name }}</h3><p>{{ $category->description ?: 'Choose the resources for your workload and manage your hosting from one place.' }}</p>
-                        <div class="vh-service-price">@if($startingPrice)<small>Starting from</small><strong>{{ price($startingPrice->price) }}</strong><span>/ {{ $startingPrice->cycle() }}</span>@else<span>Explore available plans</span>@endif</div>
+                        <div class="vh-service-price">@if($startingPrice)<small>Starting from</small><strong>{{ price($startingPrice->price) }}</strong><span>/ {{ (int) $startingPrice->period_in_days === 30 ? 'month' : $startingPrice->cycle() }}</span>@else<span>Explore available plans</span>@endif</div>
                         <span class="vh-service-link"><span>View {{ $category->name }} plans</span><span class="vh-service-arrow"><x-theme::icon name="arrow" /></span></span>
                     </div>
                 </a>
